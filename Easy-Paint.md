@@ -217,8 +217,8 @@ class UEPBrushTrace_Simple : public UEPBrushTraceAtom {
 
     float TraceLength = 200.0f;
 };
-```
-    - Blueprint Example:
+```   
+   - Blueprint Example:   
 ![Tutorial_CustomTraceBP](https://github.com/user-attachments/assets/de31b25a-6921-4604-90b9-7c114784e727)
 
 ### Creating a Custom Behavior Atom
@@ -264,8 +264,8 @@ private:
     float MaxSizeMultiplier; // Maximum size increase factor
     TMap<int32, float> FlashProgress; // Tracks progress per task
 };
-```
-    - Blueprint Example: Grow and Fade effect
+```   
+   - Blueprint Example: Grow and Fade effect   
 ![Tutorial_CustomBehavior](https://github.com/user-attachments/assets/814628ec-fe30-47d0-bd87-05d691fc2724)
 
 ---
