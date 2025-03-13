@@ -7,6 +7,8 @@
 **Discord:**  [Link]( https://discord.gg/g9qyAS5m )   
 **Fab:**  [Link]( https://www.fab.com/listings/024a1b8e-d762-481c-86fe-736b9b654df6 )
 
+**Example Level in Plugin's Content:** /EasyPaint/Content/Example/EasyPaintExample
+
 ---
 
 ## Overview
