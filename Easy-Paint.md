@@ -1,4 +1,4 @@
-# EasyPaint Unreal Engine Plugin - Technical Documentation
+# EasyPaint Plugin for Unreal Engine
 
 **Plugin Name:** EasyPaint  
 **Engine Compatibility:** Unreal Engine 5.4, 5.5  
