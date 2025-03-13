@@ -4,7 +4,8 @@
 **Engine Compatibility:** Unreal Engine 5.4, 5.5  
 **Author:** Piotr Macharzewski  
 **Videos:** [Teaser](https://youtu.be/v8zNuf8mFtc), [Showcase](https://youtu.be/-MbVoUtTUQg), [Tutorial](https://youtu.be/wmAfgRxLWvk)  
-**Discord:**  [Link]( https://discord.gg/g9qyAS5m )
+**Discord:**  [Link]( https://discord.gg/g9qyAS5m )   
+**Fab:**  [Link]( https://www.fab.com/listings/024a1b8e-d762-481c-86fe-736b9b654df6 )
 
 ---
 
