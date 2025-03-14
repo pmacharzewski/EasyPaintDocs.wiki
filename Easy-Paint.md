@@ -234,11 +234,7 @@ class UEPPaintBehavior_Flash : public UEPPaintBehaviorAtom {
     GENERATED_BODY()
 
 public:
-    UEPPaintBehavior_Flash() {
-        FlashDuration = 1.0f; // Time for the flash effect
-        MaxSizeMultiplier = 2.0f; // Peak size increase
-    }
-
+    UEPPaintBehavior_Flash() {}
 protected:
     virtual bool OnEvaluateCoreParams_Implementation(float DeltaTime, UEPCanvasComponent* Canvas, int32 TaskID, FEPCanvasPaintTask& OutCanvasTask, bool& bHoldTask, float& OutSize, FVector2D& OutPosition, FLinearColor& OutColor) override {
         // Track progress for this task
@@ -263,8 +259,10 @@ protected:
     }
 
 private:
-    float FlashDuration; // Duration of the flash effect
-    float MaxSizeMultiplier; // Maximum size increase factor
+    UPROPERTY(EditAnywhere)
+    float FlashDuration = 1.0f; // Duration of the flash effect
+    UPROPERTY(EditAnywhere)
+    float MaxSizeMultiplier = 2.0f; // Maximum size increase factor
     TMap<int32, float> FlashProgress; // Tracks progress per task
 };
 ```   
@@ -283,5 +281,5 @@ private:
 ## Network Considerations
 - The plugin supports replication via `AEPProxyRPCActor`. Use the `bWithRPC` parameter in methods like `ChangeMaterial` to propagate changes across the network.
 - UEPCanvasComponent has bSupportLateJoinStreaming property enabled by default. It enables streaming canvas data between clients so late joining players can see already painted canvas.
-- If there are multiple canvas in game then consider disabling bSupportLateJoinStreaming as it may add a lot of replication bandwidth or adjust MaxBytesPerRPC property.
+- If there are multiple canvases in game consider disabling bSupportLateJoinStreaming as it may add a lot of network bandwidth or adjust MaxBytesPerRPC property.
 ---
