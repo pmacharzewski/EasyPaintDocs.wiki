@@ -33,7 +33,7 @@ The EasyPaint plugin is structured around a **component-driven architecture**, w
    - **Role**: Acts as the primary interface for applying paint in the world, leveraging modular atoms.
 
 2. **Canvas Component (`UEPCanvasComponent`)**
-   - **Purpose**: Represents a 2D surface in the 3D world where paint is rendered.
+   - **Purpose**: Represents paintable object.
    - **Role**: Handles paint task execution and texture rendering, interacting with behaviors.
 
 ### Modular Extensions (Atoms)
