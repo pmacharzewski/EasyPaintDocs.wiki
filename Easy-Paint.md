@@ -283,3 +283,7 @@ private:
 - UEPCanvasComponent has bSupportLateJoinStreaming property enabled by default. It enables streaming canvas data between clients so late joining players can see already painted canvas.
 - If there are multiple canvases in game consider disabling bSupportLateJoinStreaming as it may add a lot of network bandwidth or adjust MaxBytesPerRPC property.
 ---
+
+## Skeletal Mesh Painting
+- Enable **Per Poly Collision** in order to paint on skeletal mesh. At the moment, this is needed to read UV position from skeletal mesh.
+
