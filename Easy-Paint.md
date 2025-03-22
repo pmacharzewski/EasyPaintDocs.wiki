@@ -72,87 +72,6 @@ These elements provide infrastructure for networking, world management, and data
    - **Purpose**: Persists canvas buffers across levels in a game instance.
 ---
 
-## Class Descriptions
-
-### Core Components
-
-#### `UEPBrushComponent`
-- **Purpose**: The central component for applying paint, integrating atoms for style and tracing.
-- **Key Responsibilities**:
-  - Coordinates with `UEPBrushStyleAtom` to define brush appearance.
-  - Uses `UEPBrushTraceAtom` to detect paint application points.
-  - Selects which Behavior to activate while painting.
-- **Usage**: Attach to an actor and invoke `SetPaintingActive` to enable painting functionality.
-
-
-#### `UEPCanvasComponent`
-- **Purpose**: Handles received paint tasks and initializes a painting texture for attached parent mesh.
-- **Key Responsibilities**:
-  - Executes paint tasks received from `UEPBrushComponent`.
-  - Interacts with `UEPPaintBehaviorAtom` to update task properties.
-  - Maintains a render texture for displaying paint.
-- **Usage**: Attach to a surface actor (Mesh Component) to receive and display paint.
-
-### Modular Extensions (Atoms)
-
-#### Brush Style Atoms (`EPBrushStyleAtom.h`)
-- **`UEPBrushStyleAtom`** (Base):
-  - Defines brush properties like color, size, and material.
-  - Key Methods: `Evaluate`, `ChangeMaterial`, `ChangeColor`, `ChangeSize`.
-- **`UEPBrushStyle_Default`**:
-  - Simple brush with customizable properties.
-  - Replicates initial values for multiplayer.
-- **`UEPBrushStyle_Random`**:
-  - Randomly selects from predefined styles with optional multipliers.
-- **`UEPBrushStyle_Eraser`**:
-  - Specialized for erasing paint with a Eraser material.
-
-#### Trace Atoms (`EPBrushTraceAtom.h`)
-- **`UEPBrushTraceAtom`** (Base):
-  - Handles tracing logic to detect paint application points.
-  - Key Methods: `Evaluate`, `HandleLineTrace`, `HandleSphereTrace`.
-- **`UEPBrushTrace_Spray`**:
-  - Simulates spray paint with multiple random traces.
-- **`UEPBrushTrace_Sphere`**:
-  - Uses a single sphere trace for precise application.
-- **`UEPBrushTrace_Line`**:
-  - Performs one or multiple line traces with configurable spread.
-
-#### Paint Behavior Atoms (`EPPaintBehaviorAtom.h`)
-- **`UEPPaintBehaviorAtom`** (Base):
-  - Applies dynamic effects to paint tasks.
-  - Key Methods: `EvaluateTask`, `RegisterTask`, `UpdateBehavior`.
-- **`UEPPaintBehavior_Default`**:
-  - Basic behavior with size and color multipliers.
-- **`UEPPaintBehavior_Fill`**:
-  - Expands paint to fill an area over time.
-- **`UEPPaintBehavior_Drip`**:
-  - Simulates dripping paint with splitting effects.
-- **`UEPPaintBehavior_Ripple`**:
-  - Creates an expanding ripple effect.
-- **`UEPPaintBehavior_Swirl`**:
-  - Generates a swirling paint motion.
-- **`UEPPaintBehavior_Vine`**:
-  - Produces a wandering, vine-like stroke.
-
-### Supporting Elements
-
-#### `AEPProxyRPCActor`
-- **Purpose**: Handles networked replication of brush actions.
-- **Key Features**: Uses RPCs to synchronize brush properties (e.g., `Proxy_ChangeMaterial`).
-
-#### `AEPProxyRPCStreamActor` (`EPProxyRPCStreamActor.h`)
-- **Purpose**: Streams canvas data to late-join clients.
-- **Key Features**: coordinates distributing canvas data between clients.
-
-#### `UEPWorldSubsystem` (`EPWorldSubsystem.h`)
-- **Purpose**: Manages EasyPaint components and canvas data and persists canvas buffers within world scope.
-
-#### `UEPGameSubsystem` (`EPGameSubsystem.h`)
-- **Purpose**: Persists canvas buffers across levels.
-
----
-
 ## Usage Instructions
 
 ### Setup
@@ -168,16 +87,16 @@ These elements provide infrastructure for networking, world management, and data
      ]
      ```
 
-2. **Configure Settings**:
+2. **Configure Settings** (Optional):
    - Open `UEasyPaintSettings` in the `ProjectSettings > Plugins > EasyPaint` to set default materials (e.g., `DefaultBrushMaterial`, `DefaultEraserMaterial`, `DefaultRippleMaterial`).
 
 3. **Add UEPBrushComponent**:
-   - Attach a `UEPBrushComponent` to an actor and invoke `**SetPaintingActive**` to enable painting.
+   - Attach a `UEPBrushComponent` to an actor or any component that should act as painting tool and invoke `**SetPaintingActive**` to enable painting.
 ![Tutotrial_BrushSetup](https://github.com/user-attachments/assets/d7cb1d7f-5d44-4d9f-949e-21f250487dd1)
 
 
 4. **Add UEPCanvasComponent**:
-   - Attach a `UEPCanvasComponent` to actor's Mesh Component to receive paint.
+   - Add `UEPCanvasComponent` to a Mesh Component (in blueprint or directly to any actor that is already placed in level) that should be painted.
 ![Tutorial_CanvasSetup](https://github.com/user-attachments/assets/df613959-ca09-4769-9d70-5e54c66ff950)
 
 
