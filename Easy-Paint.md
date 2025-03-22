@@ -34,7 +34,7 @@ The EasyPaint plugin is structured around a **component-driven architecture**, w
 
 2. **Canvas Component (`UEPCanvasComponent`)**
    - **Purpose**: Represents paintable object.
-   - **Role**: Handles paint task execution. Generates and draws to Render Target Texture. Makes parent mesh paintable.
+   - **Role**: Handles paint task execution. Generates and draws to Render Target Texture. When attached to a mesh, makes it paintable.
 
 ### Modular Extensions (Atoms)
 
