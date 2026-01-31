@@ -1,176 +1,265 @@
 # EasyPaint Plugin for Unreal Engine
 
 **Plugin Name:** EasyPaint  
-**Engine Compatibility:** Unreal Engine 5.4, 5.5  
+**Engine Compatibility:** Unreal Engine 5.4, 5.X  
 **Author:** Piotr Macharzewski  
-**Videos:** [Teaser](https://youtu.be/v8zNuf8mFtc), [Showcase](https://youtu.be/-MbVoUtTUQg), [Tutorial](https://youtu.be/wmAfgRxLWvk)  
-**Discord:**  [Link]( https://discord.gg/cTZBT8WMZX )   
-**Fab:**  [Link]( https://www.fab.com/listings/024a1b8e-d762-481c-86fe-736b9b654df6 )
 
-**Examples in Plugin's Content:** /EasyPaint/Content/Example/
+**Videos:**  
+- [Teaser](https://youtu.be/v8zNuf8mFtc)  
+- [Showcase](https://youtu.be/-MbVoUtTUQg)  
+- [Tutorial](https://youtu.be/wmAfgRxLWvk)  
+
+**Discord:** [Join](https://discord.gg/cTZBT8WMZX)  
+**Fab Marketplace:** [View Listing](https://www.fab.com/listings/024a1b8e-d762-481c-86fe-736b9b654df6)
+
+**Example Content Path:**  
+`/EasyPaint/Content/Example/`
 
 ---
 
 ## Overview
+
 The **EasyPaint** plugin is a modular framework for implementing painting mechanics in Unreal Engine. It enables customizable brush creation, precise paint stroke tracing, and dynamic paint behaviors on 3D meshes and surfaces. Designed for scalability, it supports network replication and late-joining clients, with built-in save/load functionality for persistent canvas states during gameplay.
 
-Key features include:
-- **Core Painting Mechanics**: Brush and canvas components for applying and displaying paint.
-- **Modular Extensions**: Flexible atoms for customizing brush appearance, tracing, and behavior.
-- **Multiplayer**: Network replication and Late-Join support.
+### Key Features
+- **Core Painting Mechanics** – Brush and canvas components for applying and rendering paint  
+- **Modular Extensions** – Atom-based system for customizing brush appearance, tracing logic, and paint behavior  
+- **Multiplayer Support** – Replication and late-join streaming of painted canvases  
 
-This documentation outlines the plugin’s architecture, core components, modular extensions, supporting elements, and usage instructions.
+---
 
 ## Plugin Architecture
 
-The EasyPaint plugin is structured around a **component-driven architecture**, with `UEPBrushComponent` and `UEPCanvasComponent` serving as the foundational elements. These core components are enhanced by modular extensions (atoms) and supported by additional systems for networking, world management, and persistence.
+EasyPaint uses a **component-driven architecture** built around two core components:
 
-### Core Components
+- `UEPBrushComponent` – produces paint input (where and how to paint)
+- `UEPCanvasComponent` – receives paint input and renders it to a surface
 
+These components are extended using **atoms**, which are small, modular logic units that can be combined to create different painting behaviors.
 
-1. **Brush Component (`UEPBrushComponent`)**
-   - **Purpose**: Painting tool, integrating brush styles, tracing, and behaviors.
-   - **Role**: Acts as the primary interface for applying paint in the world.
+---
 
-2. **Canvas Component (`UEPCanvasComponent`)**
-   - **Purpose**: Represents paintable object.
-   - **Role**: Handles paint task execution. Generates and draws to Render Target Texture. When attached to a mesh, makes it paintable.
+## Core Components
 
-### Modular Extensions (Atoms)
+### Brush Component (`UEPBrushComponent`)
+- **Purpose:** Represents a painting tool
+- **Responsibilities:**
+  - Evaluates brush style atoms
+  - Performs trace atoms to find paint locations
+  - Generates paint tasks
+- **Typical Usage:** Attach to a pawn, weapon, tool, or any actor that should paint
 
-The plugin uses an **atom-based system** to extend the functionality of the core components. These atoms act as modular extensions, providing customizable logic for painting:
+### Canvas Component (`UEPCanvasComponent`)
+- **Purpose:** Represents a paintable surface
+- **Responsibilities:**
+  - Executes paint tasks
+  - Draws paint into a render target texture
+  - Applies the result to a mesh material
+- **Typical Usage:** Attach to an actor or mesh to make it paintable
 
-1. **Brush Style Atoms**
-   - **Purpose**: Define the visual properties of a brush (e.g., color, size, material).
-   - **Base Class**: `UEPBrushStyleAtom`.
-   - **Variants**: `UEPBrushStyle_Default`, `UEPBrushStyle_Random`, `UEPBrushStyle_Eraser`.
+---
 
-2. **Trace Atoms**
-   - **Purpose**: Determine where paint is applied by tracing paths or shapes in the world.
-   - **Base Class**: `UEPBrushTraceAtom`.
-   - **Variants**: `UEPBrushTrace_Spray`, `UEPBrushTrace_Sphere`, `UEPBrushTrace_Line`.
+## Modular Extensions (Atoms)
 
-3. **Paint Behavior Atoms**
-   - **Purpose**: Apply dynamic effects to paint tasks (e.g., drips, ripples).
-   - **Base Class**: `UEPPaintBehaviorAtom`.
-   - **Variants**: `UEPPaintBehavior_Default`, `UEPPaintBehavior_Fill`, `UEPPaintBehavior_Drip`, `UEPPaintBehavior_Ripple`, `UEPPaintBehavior_Swirl`, `UEPPaintBehavior_Vine`.
+Atoms extend the behavior of the core components. Each atom type has a single, well-defined responsibility.
 
-### Supporting Elements
+### Brush Style Atoms
+- **Purpose:** Define how the brush looks
+- **Controls:** Color, size, material, randomness
+- **Base Class:** `UEPBrushStyleAtom`
 
-These elements provide infrastructure for networking, world management, and data persistence:
+**Built-in Variants:**
+- `UEPBrushStyle_Default`
+- `UEPBrushStyle_Random`
+- `UEPBrushStyle_Eraser`
 
-1. **RPC Proxy Actor (`AEPProxyRPCActor`)**
-   - **Purpose**: Facilitates networked replication of brush actions and properties.
+---
 
-2. **RPC Stream Proxy Actor (`AEPProxyRPCStreamActor`)**
-   - **Purpose**: Manages streaming of canvas data to late-join clients in multiplayer scenarios.
+### Trace Atoms
+- **Purpose:** Define where paint is applied
+- **Controls:** Shape, direction, spread, hit detection
+- **Base Class:** `UEPBrushTraceAtom`
 
-3. **World Subsystem (`UEPWorldSubsystem`)**
-   - **Purpose**: Oversees EasyPaint components and canvas data within a world context.
+**Built-in Variants:**
+- `UEPBrushTrace_Spray`
+- `UEPBrushTrace_Sphere`
+- `UEPBrushTrace_Line`
 
-4. **Game Subsystem (`UEPGameSubsystem`)**
-   - **Purpose**: Persists canvas buffers across levels in a game instance.
+---
+
+### Paint Behavior Atoms
+- **Purpose:** Define how paint behaves over time
+- **Controls:** Animation, growth, dripping, procedural effects
+- **Base Class:** `UEPPaintBehaviorAtom`
+
+**Built-in Variants:**
+- `UEPPaintBehavior_Default`
+- `UEPPaintBehavior_Fill`
+- `UEPPaintBehavior_Drip`
+- `UEPPaintBehavior_Ripple`
+- `UEPPaintBehavior_Swirl`
+- `UEPPaintBehavior_Vine`
+
+---
+
+## Supporting Systems
+
+### RPC Proxy Actor (`AEPProxyRPCActor`)
+Handles network replication of brush actions and property changes.
+
+### RPC Stream Proxy Actor (`AEPProxyRPCStreamActor`)
+Streams canvas data to late-joining clients in multiplayer sessions.
+
+### World Subsystem (`UEPWorldSubsystem`)
+Tracks and manages EasyPaint components within a world.
+
+### Game Subsystem (`UEPGameSubsystem`)
+Persists canvas buffers across level transitions within a game instance.
+
 ---
 
 ## Usage Instructions
 
 ### Setup
-1. **Add the Plugin**:
-   - Place the plugin files in your project's `Plugins` directory (e.g., `YourProject/Plugins/EasyPaint`).
-   - Enable the plugin in your `.uproject` file:
-     ```json
-     "Plugins": [
-         {
-             "Name": "EasyPaint",
-             "Enabled": true
-         }
-     ]
-     ```
 
-2. **Configure Settings** (Optional):
-   - Open `UEasyPaintSettings` in the `ProjectSettings > Plugins > EasyPaint` to set default materials (e.g., `DefaultBrushMaterial`, `DefaultEraserMaterial`, `DefaultRippleMaterial`).
+#### 1. Add the Plugin
+Place the plugin in your project:
+```
+YourProject/Plugins/EasyPaint
+```
 
-3. **Add UEPBrushComponent**:
-   - Attach a `UEPBrushComponent` to an actor or any component that should act as painting tool and invoke `**SetPaintingActive**` to enable painting.
-![Tutotrial_BrushSetup](https://github.com/user-attachments/assets/d7cb1d7f-5d44-4d9f-949e-21f250487dd1)
+Enable it in your `.uproject` file:
+```json
+"Plugins": [
+  {
+    "Name": "EasyPaint",
+    "Enabled": true
+  }
+]
+```
 
+---
 
-4. **Add UEPCanvasComponent**:
-   - Add `UEPCanvasComponent` to a Mesh Component (in blueprint or directly to any actor that is already placed in level) that should be painted.
-![Tutorial_CanvasSetup](https://github.com/user-attachments/assets/df613959-ca09-4769-9d70-5e54c66ff950)
+#### 2. Configure Settings (Optional)
+Open **Project Settings → Plugins → EasyPaint** and configure default materials such as:
+- `DefaultBrushMaterial`
+- `DefaultEraserMaterial`
+- `DefaultRippleMaterial`
 
+---
 
-### Creating a Custom Brush Style Atom
-   **Subclass a Brush Style Atom**:
-   - In C++, inherit from `UEPBrushStyleAtom` and override `Evaluate_Implementation`.
-   - Example:
-     ```cpp
-     UCLASS()
-     class UEPBrushStyle_Custom : public UEPBrushStyleAtom {
-         GENERATED_BODY()
-         virtual bool Evaluate_Implementation(float DeltaTime, const UEPBrushComponent* BrushComponent, FEPBrushStyle& OutBrushStyle) override {
-             OutBrushStyle.Color = FLinearColor::Blue;
-             OutBrushStyle.Size = 50.0f;
-             OutBrushStyle.Material = GetMaterial();
-             return true;
-         }
-     };
-     ```
-   - Blueprint Example:
-![Tutorial_CustomStyleBP](https://github.com/user-attachments/assets/8e9f3ca2-47da-4398-ae29-a75eb32c9276)
+#### 3. Add a Brush Component
+Attach `UEPBrushComponent` to an actor or component that should act as a painting tool.  
+Call `SetPaintingActive(true)` to enable painting.
 
-### Creating a Custom Brush Trace Atom
-   **Subclass `UEPBrushTraceAtom`.
-   - In C++, inherit from `UEPBrushTraceAtom` and override `OnEvaluate_Implementation`.
-   - Example:
+![Brush Setup](https://github.com/user-attachments/assets/d7cb1d7f-5d44-4d9f-949e-21f250487dd1)
+
+---
+
+#### 4. Add a Canvas Component
+Add `UEPCanvasComponent` to:
+- A mesh component in Blueprint, or
+- An actor already placed in the level
+
+![Canvas Setup](https://github.com/user-attachments/assets/df613959-ca09-4769-9d70-5e54c66ff950)
+
+---
+
+## Creating Custom Atoms
+
+### Custom Brush Style Atom
+
+**C++ Example**
 ```cpp
 UCLASS()
-class UEPBrushTrace_Simple : public UEPBrushTraceAtom {
+class UEPBrushStyle_Custom : public UEPBrushStyleAtom
+{
     GENERATED_BODY()
 
-    virtual bool OnEvaluate_Implementation(float DeltaTime, const FTransform& BrushTransform, UEPBrushComponent* BrushComponent, TArray<FEPTraceAtomResult>& OutTraceResult) override {
+    virtual bool Evaluate_Implementation(
+        float DeltaTime,
+        const UEPBrushComponent* BrushComponent,
+        FEPBrushStyle& OutBrushStyle) override
+    {
+        OutBrushStyle.Color = FLinearColor::Blue;
+        OutBrushStyle.Size = 50.0f;
+        OutBrushStyle.Material = GetMaterial();
+        return true;
+    }
+};
+```
 
+**Blueprint Example:**  
+![Custom Brush Style](https://github.com/user-attachments/assets/8e9f3ca2-47da-4398-ae29-a75eb32c9276)
+
+---
+
+### Custom Brush Trace Atom
+
+**C++ Example**
+```cpp
+UCLASS()
+class UEPBrushTrace_Simple : public UEPBrushTraceAtom
+{
+    GENERATED_BODY()
+
+    virtual bool OnEvaluate_Implementation(
+        float DeltaTime,
+        const FTransform& BrushTransform,
+        UEPBrushComponent* BrushComponent,
+        TArray<FEPTraceAtomResult>& OutTraceResult) override
+    {
         FVector Start = BrushTransform.GetLocation();
         FVector End = Start + BrushTransform.GetRotation().Vector() * TraceLength;
 
-        // Use the built-in line trace helper
-        return HandleLineTrace(BrushComponent->GetOwner(), Start, End, OutTraceResult);
+        return HandleLineTrace(
+            BrushComponent->GetOwner(),
+            Start,
+            End,
+            OutTraceResult);
     }
 
     float TraceLength = 200.0f;
 };
-```   
-   - Blueprint Example:   
-![Tutorial_CustomTraceBP](https://github.com/user-attachments/assets/de31b25a-6921-4604-90b9-7c114784e727)
+```
 
-### Creating a Custom Behavior Atom
-   **Subclass `UEPPaintBehaviorAtom`.
-   - In C++, inherit from `UEPPaintBehaviorAtom` and implement custom logic in `OnEvaluateCoreParams_Implementation`..
-   - Example:
+**Blueprint Example:**  
+![Custom Trace](https://github.com/user-attachments/assets/de31b25a-6921-4604-90b9-7c114784e727)
+
+---
+
+### Custom Paint Behavior Atom
+
+**C++ Example**
 ```cpp
 UCLASS()
-class UEPPaintBehavior_Flash : public UEPPaintBehaviorAtom {
+class UEPPaintBehavior_Flash : public UEPPaintBehaviorAtom
+{
     GENERATED_BODY()
 
-public:
-    UEPPaintBehavior_Flash() {}
 protected:
-    virtual bool OnEvaluateCoreParams_Implementation(float DeltaTime, UEPCanvasComponent* Canvas, int32 TaskID, FEPCanvasPaintTask& OutCanvasTask, bool& bHoldTask, float& OutSize, FVector2D& OutPosition, FLinearColor& OutColor) override {
-        // Track progress for this task
+    virtual bool OnEvaluateCoreParams_Implementation(
+        float DeltaTime,
+        UEPCanvasComponent* Canvas,
+        int32 TaskID,
+        FEPCanvasPaintTask& OutCanvasTask,
+        bool& bHoldTask,
+        float& OutSize,
+        FVector2D& OutPosition,
+        FLinearColor& OutColor) override
+    {
         float& Progress = FlashProgress.FindOrAdd(TaskID, 0.0f);
-
-        // Update progress
         Progress = FMath::Min(Progress + DeltaTime / FlashDuration, 1.0f);
 
-        // Calculate size: grows to max, then shrinks back
-        float Alpha = Progress <= 0.5f ? Progress / 0.5f : (1.0f - Progress) / 0.5f;
-        OutSize *= FMath::Lerp(1.0f, MaxSizeMultiplier, Alpha);
+        float Alpha = (Progress <= 0.5f)
+            ? Progress / 0.5f
+            : (1.0f - Progress) / 0.5f;
 
-        // Hold task until flash completes
+        OutSize *= FMath::Lerp(1.0f, MaxSizeMultiplier, Alpha);
         bHoldTask = Progress < 1.0f;
 
-        // Clean up when done
-        if (!bHoldTask) {
+        if (!bHoldTask)
+        {
             FlashProgress.Remove(TaskID);
         }
 
@@ -179,30 +268,77 @@ protected:
 
 private:
     UPROPERTY(EditAnywhere)
-    float FlashDuration = 1.0f; // Duration of the flash effect
+    float FlashDuration = 1.0f;
+
     UPROPERTY(EditAnywhere)
-    float MaxSizeMultiplier = 2.0f; // Maximum size increase factor
-    TMap<int32, float> FlashProgress; // Tracks progress per task
+    float MaxSizeMultiplier = 2.0f;
+
+    TMap<int32, float> FlashProgress;
 };
-```   
-   - Blueprint Example: Grow and Fade effect   
-![Tutorial_CustomBehavior](https://github.com/user-attachments/assets/814628ec-fe30-47d0-bd87-05d691fc2724)
+```
+
+**Blueprint Example (Grow & Fade):**  
+![Custom Behavior](https://github.com/user-attachments/assets/814628ec-fe30-47d0-bd87-05d691fc2724)
 
 ---
 
-### Debugging
-- Enable `bShowDebugDraw` on trace atoms to visualize traces in-game or in-editor.
-- Use the `DrawVisualization` method to add custom debug rendering.
-- Use `**Verify**` button on UEPCanvas and UEPBrush Components
+## Debugging
+
+- Enable `bShowDebugDraw` on trace atoms to visualize traces
+- Override `DrawVisualization` for custom debug rendering
+- Use the **Verify** button on `UEPBrushComponent` and `UEPCanvasComponent`
 
 ---
 
 ## Network Considerations
-- The plugin supports replication via `AEPProxyRPCActor`. Use the `bWithRPC` parameter in methods like `ChangeMaterial` to propagate changes across the network.
-- UEPCanvasComponent has bSupportLateJoinStreaming property enabled by default. It enables streaming canvas data between clients so late joining players can see already painted canvas.
-- If there are multiple canvases in game consider disabling bSupportLateJoinStreaming as it may add a lot of network bandwidth or adjust MaxBytesPerRPC property.
+
+- Replication is handled via `AEPProxyRPCActor`
+- Many brush methods expose a `bWithRPC` parameter (for example `ChangeMaterial`)
+- `UEPCanvasComponent` enables late-join streaming by default via `bSupportLateJoinStreaming`
+
+**Performance Notes:**
+- If your project contains many canvases:
+  - Consider disabling late-join streaming
+  - Or reduce bandwidth usage by adjusting `MaxBytesPerRPC`
+
+---
+
+## Multiplayer Quick Setup
+
+Painting in multiplayer requires the **brush transform to be consistent** between the server and all clients. EasyPaint supports two common workflows.
+
+### Option A: Using `SetPaintingActive`
+
+When using `SetPaintingActive`, the `UEPBrushComponent` transform must be synchronized manually.
+
+You must ensure that the brush component:
+- Is attached to a component with replicated transform  
+**or**
+- Has its transform replicated manually
+
+#### Example (EasyPaint_Pawn_BP)
+
+1. The locally controlled player sends a **Server RPC** with the desired brush position and rotation  
+2. The server applies the transform  
+3. The transform is propagated to other clients using:
+   - a **NetMulticast RPC**, or
+   - a replicated `Transform` variable  
+
+---
+
+### Option B: Using `Paint` With RPC
+
+![FirstPersonCharacter Multiplayer Setup](https://github.com/user-attachments/assets/461e2148-930b-43ff-9b6c-a3e521939da1)
+
+- Call `Paint` instead of `SetPaintingActive`
+- Enable **With RPC**
+- Call `Paint` only on the locally controlled player
+
+In this mode, EasyPaint handles replication internally and no manual transform synchronization is required.
+
 ---
 
 ## Skeletal Mesh Painting
-- Enable **Per Poly Collision** in order to paint on skeletal mesh. At the moment, this is needed to read UV position from skeletal mesh.
 
+- Enable **Per-Poly Collision** on skeletal meshes
+- This is required to correctly retrieve UV coordinates for painting
